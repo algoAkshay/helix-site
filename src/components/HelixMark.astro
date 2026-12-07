@@ -1,0 +1,60 @@
+---
+interface Props {
+  variant?: 'divider' | 'hero';
+  class?: string;
+}
+
+const { variant = 'divider', class: className = '' } = Astro.props;
+---
+
+{
+  variant === 'hero' ? (
+    <svg
+      class={`pointer-events-none select-none ${className}`}
+      viewBox="0 0 240 420"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M52 16C52 94 188 112 188 210C188 308 52 326 52 404"
+        stroke="var(--accent-text)"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        opacity="0.7"
+      />
+      <path
+        d="M188 16C188 94 52 112 52 210C52 308 188 326 188 404"
+        stroke="var(--border)"
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+      <line x1="68" y1="54" x2="172" y2="54" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="4 4" />
+      <line x1="88" y1="126" x2="152" y2="126" stroke="var(--accent-text)" stroke-width="1.5" opacity="0.5" />
+      <line x1="88" y1="294" x2="152" y2="294" stroke="var(--accent-text)" stroke-width="1.5" opacity="0.5" />
+      <line x1="68" y1="366" x2="172" y2="366" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="4 4" />
+      <circle cx="52" cy="54" r="4" fill="var(--accent-text)" />
+      <circle cx="188" cy="210" r="4" fill="var(--accent-text)" />
+      <circle cx="52" cy="366" r="4" fill="var(--accent-text)" />
+    </svg>
+  ) : (
+    <div class={`my-10 flex items-center gap-4 ${className}`} aria-hidden="true">
+      <div class="h-px flex-1 bg-border" />
+      <svg width="56" height="18" viewBox="0 0 56 18" fill="none">
+        <path
+          d="M2 14C12 14 16 4 28 4C40 4 44 14 54 14"
+          stroke="var(--accent-text)"
+          stroke-width="1.75"
+          stroke-linecap="round"
+        />
+        <path
+          d="M2 4C12 4 16 14 28 14C40 14 44 4 54 4"
+          stroke="var(--border)"
+          stroke-width="1.5"
+          stroke-linecap="round"
+        />
+        <circle cx="28" cy="9" r="2.2" fill="var(--accent-text)" />
+      </svg>
+      <div class="h-px flex-1 bg-border" />
+    </div>
+  )
+}

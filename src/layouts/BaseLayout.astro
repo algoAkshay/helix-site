@@ -1,0 +1,245 @@
+---
+import '@fontsource/bricolage-grotesque/600.css';
+import '@fontsource/bricolage-grotesque/700.css';
+import '@fontsource/instrument-sans/400.css';
+import '@fontsource/instrument-sans/500.css';
+import '@fontsource/instrument-sans/600.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
+import '../styles/tokens.css';
+import { SITE_CONFIG } from '../site.config';
+
+interface Props {
+  title: string;
+  description: string;
+  currentPath?: string;
+}
+
+const { title, description, currentPath = '/' } = Astro.props;
+const fullTitle = title === 'Helix' ? 'Helix — Local-first memory for AI coding agents' : `${title} — Helix`;
+const canonicalUrl = new URL(currentPath, SITE_CONFIG.SITE_URL).toString();
+const ogImageUrl = new URL('/og-image.svg', SITE_CONFIG.SITE_URL).toString();
+
+const navLinks = [
+  { href: '/install/', label: 'Install' },
+  { href: '/quickstart/', label: 'Quickstart' },
+  { href: '/connect/', label: 'Connect' },
+  { href: '/how-it-works/', label: 'How it works' },
+  { href: '/privacy/', label: 'Privacy' },
+  { href: '/status/', label: 'Status' },
+  { href: '/troubleshooting/', label: 'Troubleshooting' },
+];
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <script is:inline src="/theme-init.js"></script>
+  </head>
+  <body class="flex flex-col min-h-screen bg-bg text-text antialiased">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-control focus:bg-accent focus:text-accent-fg focus:font-semibold"
+    >
+      Skip to main content
+    </a>
+
+    <header class="sticky top-0 z-40 border-b border-border bg-bg">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <a href="/" class="flex items-center gap-2.5 text-text no-underline min-h-[44px] pr-2">
+          <svg width="26" height="26" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <rect width="64" height="64" rx="14" class="fill-surface stroke-border" stroke-width="2" />
+            <path d="M20 14C20 24 44 26 44 32C44 38 20 40 20 50" stroke="var(--accent-text)" stroke-width="4.5" stroke-linecap="round" />
+            <path d="M44 14C44 24 20 26 20 32C20 38 44 40 44 50" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" />
+          </svg>
+          <span class="font-display font-bold text-lg tracking-tight">Helix</span>
+          <span class="hidden sm:inline-block font-mono text-[11px] px-1.5 py-0.5 rounded border border-border text-muted">
+            v{SITE_CONFIG.VERSIONS.helixDna}
+          </span>
+        </a>
+
+        <nav class="hidden lg:flex items-center gap-1" aria-label="Main navigation">
+          {
+            navLinks.map((link) => {
+              const active = currentPath === link.href;
+              return (
+                <a
+                  href={link.href}
+                  aria-current={active ? 'page' : undefined}
+                  class={`px-3 py-2 rounded-control text-sm font-medium min-h-[40px] inline-flex items-center no-underline transition-colors ${
+                    active
+                      ? 'bg-surface-2 text-accent-text border border-border'
+                      : 'text-muted hover:text-text hover:bg-surface-2'
+                  }`}
+                >
+                  {link.label}
+                </a>
+              );
+            })
+          }
+          {
+            SITE_CONFIG.DOCS_URL && (
+              <a
+                href={SITE_CONFIG.DOCS_URL}
+                class="px-3 py-2 rounded-control text-sm font-medium min-h-[40px] inline-flex items-center text-muted hover:text-text"
+              >
+                Docs
+              </a>
+            )
+          }
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <a
+            href={SITE_CONFIG.GITHUB_URL}
+            class="hidden sm:inline-flex helix-btn-secondary text-sm min-h-[40px] py-1.5 px-3 no-underline"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+          <button
+            type="button"
+            id="theme-toggle"
+            class="min-h-[44px] min-w-[44px] px-3 rounded-control border border-border bg-surface text-xs font-mono text-text hover:border-accent-text inline-flex items-center justify-center"
+            aria-label="Toggle color theme"
+          >
+            <span id="theme-toggle-label">Theme</span>
+          </button>
+          <button
+            type="button"
+            id="mobile-nav-toggle"
+            class="lg:hidden min-h-[44px] min-w-[44px] px-3 rounded-control border border-border bg-surface text-sm font-medium text-text hover:border-accent-text inline-flex items-center justify-center"
+            aria-expanded="false"
+            aria-controls="mobile-nav-panel"
+            aria-label="Open navigation menu"
+          >
+            Menu
+          </button>
+        </div>
+      </div>
+
+      <nav
+        id="mobile-nav-panel"
+        hidden
+        class="lg:hidden border-t border-border bg-surface px-4 py-3 space-y-1"
+        aria-label="Mobile navigation"
+      >
+        {
+          navLinks.map((link) => {
+            const active = currentPath === link.href;
+            return (
+              <a
+                href={link.href}
+                aria-current={active ? 'page' : undefined}
+                class={`block px-3 py-2.5 rounded-control text-sm font-medium min-h-[44px] flex items-center no-underline ${
+                  active ? 'bg-surface-2 text-accent-text border border-border' : 'text-text hover:bg-surface-2'
+                }`}
+              >
+                {link.label}
+              </a>
+            );
+          })
+        }
+        {
+          SITE_CONFIG.DOCS_URL && (
+            <a href={SITE_CONFIG.DOCS_URL} class="block px-3 py-2.5 rounded-control text-sm font-medium min-h-[44px] flex items-center text-text">
+              Docs
+            </a>
+          )
+        }
+        <a
+          href={SITE_CONFIG.GITHUB_URL}
+          rel="noopener noreferrer"
+          class="block px-3 py-2.5 rounded-control text-sm font-medium min-h-[44px] flex items-center text-accent-text no-underline"
+        >
+          GitHub Repository
+        </a>
+      </nav>
+    </header>
+
+    <main id="main-content" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <slot />
+    </main>
+
+    <footer class="border-t border-border bg-surface mt-12">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm text-muted">
+        <div class="space-y-1">
+          <p class="m-0 text-text font-medium">
+            Helix <span class="font-mono text-xs text-muted">v{SITE_CONFIG.VERSIONS.helixDna}</span>
+          </p>
+          <p class="m-0 text-xs text-muted">
+            Local-first memory layer for AI coding agents. Open-source software under Apache-2.0; not affiliated with any AI vendor.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-4 text-xs font-mono">
+          <a href={SITE_CONFIG.GITHUB_URL} rel="noopener noreferrer" class="text-text hover:text-accent-text underline">
+            GitHub
+          </a>
+          <a href="/privacy/" class="text-text hover:text-accent-text underline">
+            Privacy
+          </a>
+          <a href="/status/" class="text-text hover:text-accent-text underline">
+            Status &amp; limitations
+          </a>
+          <span>Apache-2.0 License</span>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const themeBtn = document.getElementById('theme-toggle');
+      const themeLabel = document.getElementById('theme-toggle-label');
+      function syncThemeLabel() {
+        const current = document.documentElement.getAttribute('data-theme') || 'dark';
+        if (themeLabel) {
+          themeLabel.textContent = current === 'dark' ? 'Light' : 'Dark';
+        }
+        if (themeBtn) {
+          themeBtn.setAttribute('aria-label', current === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+        }
+      }
+      syncThemeLabel();
+
+      themeBtn?.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme') || 'dark';
+        const next = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('helix-theme', next);
+        } catch {
+          // Ignore storage restriction
+        }
+        syncThemeLabel();
+      });
+
+      const mobileBtn = document.getElementById('mobile-nav-toggle');
+      const mobilePanel = document.getElementById('mobile-nav-panel');
+      mobileBtn?.addEventListener('click', () => {
+        if (!mobilePanel) return;
+        const isHidden = mobilePanel.hasAttribute('hidden');
+        if (isHidden) {
+          mobilePanel.removeAttribute('hidden');
+          mobileBtn.setAttribute('aria-expanded', 'true');
+        } else {
+          mobilePanel.setAttribute('hidden', '');
+          mobileBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    </script>
+  </body>
+</html>

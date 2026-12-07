@@ -1,0 +1,523 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CodeBlock from '../components/CodeBlock.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import { SITE_CONFIG } from '../site.config';
+
+const winCommands = {
+  pyCheck: `python --version`,
+  zipUnpack: `Expand-Archive .\\helix-0.1.1-source.zip -DestinationPath .
+cd helix-0.1.1`,
+  getCode: `git clone https://github.com/algoAkshay/helix.git
+cd helix`,
+  venvCreate: `python -m venv .venv
+.\\.venv\\Scripts\\Activate.ps1`,
+  venvPolicy: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`,
+  install: `pip install ./packages/helix-core ./packages/helix-mcp ./packages/helix-cli ./packages/helix-sdk-python`,
+  verify: `helix --version
+helix-mcp --version`,
+  allWin: `git clone https://github.com/algoAkshay/helix.git
+cd helix
+python -m venv .venv
+.\\.venv\\Scripts\\Activate.ps1
+pip install ./packages/helix-core ./packages/helix-mcp ./packages/helix-cli ./packages/helix-sdk-python
+helix --version`,
+};
+
+const macCommands = {
+  pyCheck: `python3 --version`,
+  zipUnpack: `unzip helix-0.1.1-source.zip
+cd helix-0.1.1`,
+  getCode: `git clone https://github.com/algoAkshay/helix.git
+cd helix`,
+  venvCreate: `python3 -m venv .venv
+source .venv/bin/activate`,
+  install: `pip install ./packages/helix-core ./packages/helix-mcp ./packages/helix-cli ./packages/helix-sdk-python`,
+  verify: `helix --version
+helix-mcp --version`,
+  allMac: `git clone https://github.com/algoAkshay/helix.git
+cd helix
+python3 -m venv .venv
+source .venv/bin/activate
+pip install ./packages/helix-core ./packages/helix-mcp ./packages/helix-cli ./packages/helix-sdk-python
+helix --version`,
+};
+
+const linuxCommands = {
+  pyCheck: `python3 --version`,
+  zipUnpack: `unzip helix-0.1.1-source.zip
+cd helix-0.1.1`,
+  getCode: `git clone https://github.com/algoAkshay/helix.git
+cd helix`,
+  venvCreate: `python3 -m venv .venv
+source .venv/bin/activate`,
+  install: `pip install ./packages/helix-core ./packages/helix-mcp ./packages/helix-cli ./packages/helix-sdk-python`,
+  verify: `helix --version
+helix-mcp --version`,
+  allLinux: `git clone https://github.com/algoAkshay/helix.git
+cd helix
+python3 -m venv .venv
+source .venv/bin/activate
+pip install ./packages/helix-core ./packages/helix-mcp ./packages/helix-cli ./packages/helix-sdk-python
+helix --version`,
+};
+
+const extrasRows = [
+  {
+    name: '[fast]',
+    cmd: 'pip install "./packages/helix-core[fast]"',
+    desc: 'Adds NumPy (>=1.26) for faster vector similarity scoring. Helpful for >1,000 memories or Python 3.11; not required.',
+    status: 'Verified · numpy 2.5.5',
+    tone: 'ok' as const,
+  },
+  {
+    name: '[crypto]',
+    cmd: 'pip install "./packages/helix-core[crypto]"',
+    desc: 'Adds PyNaCl + BLAKE3 for signed/encrypted .dna export. Already included automatically when installing helix-cli or helix-sdk-python.',
+    status: 'Verified · PyNaCl + BLAKE2b',
+    tone: 'ok' as const,
+  },
+  {
+    name: '[embeddings]',
+    cmd: 'pip install "./packages/helix-core[embeddings]"',
+    desc: 'Adds fastembed (>=0.3) and downloads the local BAAI/bge-small-en-v1.5 ONNX model on first uncached use.',
+    status: 'Not verified here',
+    tone: 'muted' as const,
+  },
+  {
+    name: '[postgres]',
+    cmd: 'pip install "./packages/helix-core[postgres]"',
+    desc: 'Experimental PgVectorStore backend (psycopg + pgvector). Partial parity vs SQLite; local SQLite remains the default.',
+    status: 'Experimental',
+    tone: 'exp' as const,
+  },
+];
+---
+
+<BaseLayout
+  title="Install"
+  description="Step-by-step verified installation instructions for Helix on Windows, macOS, and Linux from a local clone or ZIP download."
+  currentPath="/install/"
+>
+  <div class="max-w-4xl space-y-8">
+    <header class="space-y-4">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <StatusBadge
+          label={SITE_CONFIG.PYPI_PUBLISHED ? 'PyPI published' : 'Not yet on PyPI — from-source install'}
+          tone={SITE_CONFIG.PYPI_PUBLISHED ? 'ok' : 'exp'}
+        />
+        <StatusBadge
+          label={SITE_CONFIG.CI_GREEN ? 'Tested in CI on Windows, macOS & Linux' : 'Tested on Windows (Python 3.12)'}
+          tone={SITE_CONFIG.CI_GREEN ? 'ok' : 'exp'}
+        />
+      </div>
+
+      <h1 class="font-display text-3xl sm:text-5xl font-bold m-0">Install Helix</h1>
+      <p class="text-base sm:text-lg text-muted m-0">
+        No account, compiler, Docker daemon, or API key needed. Helix runs locally with SQLite and a built-in 256-dimension hashing embedder by default.
+      </p>
+
+      {
+        !SITE_CONFIG.PYPI_PUBLISHED && (
+          <div class="helix-card p-4 border-l-4 border-l-[var(--accent-text)] bg-surface-2">
+            <p class="text-sm text-text m-0">
+              <strong>PyPI status:</strong> <code class="text-accent-text">pip install helix-dna</code> is coming with the first PyPI release (not published yet). Follow the verified from-source steps below today—both a git clone and an unpacked ZIP archive work without a <code class="text-text">.git</code> folder.
+            </p>
+          </div>
+        )
+      }
+    </header>
+
+    <!-- OS Switcher + Copy All -->
+    <div class="helix-card min-w-0 p-5 sm:p-6 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
+        <div role="tablist" aria-label="Operating system" class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            role="tab"
+            id="tab-windows"
+            aria-selected="true"
+            aria-controls="panel-windows"
+            data-os-tab="windows"
+            class="min-h-[44px] px-4 py-2 rounded-control border border-accent bg-accent text-accent-fg font-mono text-sm font-semibold"
+          >
+            Windows
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-macos"
+            aria-selected="false"
+            aria-controls="panel-macos"
+            data-os-tab="macos"
+            class="min-h-[44px] px-4 py-2 rounded-control border border-border bg-surface-2 text-text font-mono text-sm font-medium hover:border-accent-text"
+          >
+            macOS
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-linux"
+            aria-selected="false"
+            aria-controls="panel-linux"
+            data-os-tab="linux"
+            class="min-h-[44px] px-4 py-2 rounded-control border border-border bg-surface-2 text-text font-mono text-sm font-medium hover:border-accent-text"
+          >
+            Linux
+          </button>
+        </div>
+
+        <button
+          type="button"
+          id="copy-all-os-btn"
+          class="helix-btn-secondary text-xs font-mono"
+        >
+          <span id="copy-all-os-label">Copy all steps</span>
+        </button>
+      </div>
+
+      <!-- Hidden copy payloads per OS -->
+      <div hidden aria-hidden="true">
+        <pre id="all-cmd-windows">{winCommands.allWin}</pre>
+        <pre id="all-cmd-macos">{macCommands.allMac}</pre>
+        <pre id="all-cmd-linux">{linuxCommands.allLinux}</pre>
+      </div>
+
+      <!-- WINDOWS PANEL -->
+      <div id="panel-windows" role="tabpanel" aria-labelledby="tab-windows" data-os-panel="windows" class="space-y-8">
+        <p class="text-xs font-mono text-muted m-0">
+          Verified live on Windows 11 with Python 3.12.1 in PowerShell.
+        </p>
+
+        <section class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-xl font-bold m-0">1. Check Python 3.11 or 3.12</h2>
+            <a href="/troubleshooting/#python-too-old" class="text-xs font-mono text-accent-text hover:underline">Something wrong?</a>
+          </div>
+          <p class="text-sm text-muted m-0">
+            Helix requires Python <code class="text-text">3.11</code> or newer. If Python is missing or older than 3.11, install it from{' '}
+            <a href="https://www.python.org/downloads/" rel="noopener noreferrer" class="text-accent-text underline">python.org/downloads</a>.
+          </p>
+          <CodeBlock code={winCommands.pyCheck} lang="powershell" label="PowerShell" />
+          <CodeBlock code={`Python 3.12.1`} lang="text" label="Expected output" />
+        </section>
+
+        <section class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-xl font-bold m-0">2. Get the code (direct ZIP or Git)</h2>
+            <a href="/troubleshooting/#helix-not-recognized" class="text-xs font-mono text-accent-text hover:underline">Something wrong?</a>
+          </div>
+          <div class="p-4 rounded-control border border-border bg-surface-2 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="space-y-0.5 min-w-0">
+                <p class="text-sm font-semibold text-text m-0">Complete local-first source package (197 clean files, no Git required)</p>
+                <p class="text-xs text-muted m-0">Includes <code class="text-text">helix-core</code>, <code class="text-text">helix-mcp</code>, <code class="text-text">helix-cli</code>, <code class="text-text">helix-sdk-python</code>, TypeScript SDK, dashboard, examples, and docs.</p>
+              </div>
+              <a
+                href={SITE_CONFIG.SOURCE_ZIP.url}
+                download={SITE_CONFIG.SOURCE_ZIP.filename}
+                data-download-zip
+                class="helix-btn-primary no-underline text-sm shrink-0"
+              >
+                Download ZIP ({SITE_CONFIG.SOURCE_ZIP.sizeKb})
+              </a>
+            </div>
+            <p class="text-xs font-mono text-muted m-0 break-all">
+              SHA-256: <code class="text-text">{SITE_CONFIG.SOURCE_ZIP.sha256}</code> ·{' '}
+              <a href={SITE_CONFIG.SOURCE_ZIP.shaUrl} download class="text-accent-text underline">.sha256 file</a>
+            </p>
+          </div>
+          <CodeBlock code={winCommands.zipUnpack} lang="powershell" label="PowerShell (unpack downloaded ZIP)" />
+          <p class="text-xs text-muted m-0">Or if you prefer Git:</p>
+          <CodeBlock code={winCommands.getCode} lang="powershell" label="PowerShell (Git)" />
+        </section>
+
+        <section class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-xl font-bold m-0">3. Create and activate a virtual environment</h2>
+            <a href="/troubleshooting/#ps-execution-policy" class="text-xs font-mono text-accent-text hover:underline">Something wrong?</a>
+          </div>
+          <p class="text-sm text-muted m-0">
+            If PowerShell blocks <code class="text-text">Activate.ps1</code> with <code class="text-text">UnauthorizedAccess</code>, run the one-time user policy command first (or use <code class="text-text">.venv\Scripts\activate.bat</code> in Command Prompt).
+          </p>
+          <CodeBlock code={winCommands.venvPolicy} lang="powershell" label="One-time PowerShell policy (if blocked)" />
+          <CodeBlock code={winCommands.venvCreate} lang="powershell" label="PowerShell" />
+        </section>
+
+        <section class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-xl font-bold m-0">4. Install Helix workspace packages</h2>
+            <a href="/troubleshooting/#missing-crypto" class="text-xs font-mono text-accent-text hover:underline">Something wrong?</a>
+          </div>
+          <p class="text-sm text-muted m-0">
+            Install all four workspace packages in a single command so sibling local dependencies resolve together.
+          </p>
+          <CodeBlock code={winCommands.install} lang="powershell" label="PowerShell (Verified)" extractKind="win-install" />
+          <p class="text-xs text-muted m-0">
+            Core-only zero-dependency install (no CLI, MCP, or PyNaCl): <code class="text-text">pip install ./packages/helix-core</code>
+          </p>
+        </section>
+
+        <section class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-xl font-bold m-0">5. Verify the CLI and MCP server</h2>
+            <a href="/troubleshooting/#helix-not-recognized" class="text-xs font-mono text-accent-text hover:underline">Something wrong?</a>
+          </div>
+          <CodeBlock code={winCommands.verify} lang="powershell" label="PowerShell (Verify)" extractKind="win-verify" />
+          <CodeBlock
+            code={`helix-dna-cli ${SITE_CONFIG.VERSIONS.helixCli}
+helix-dna-mcp ${SITE_CONFIG.VERSIONS.helixMcp}`}
+            lang="text"
+            label="Expected output"
+          />
+        </section>
+      </div>
+
+      <!-- MACOS PANEL -->
+      <div id="panel-macos" role="tabpanel" aria-labelledby="tab-macos" data-os-panel="macos" hidden class="space-y-8">
+        <div class="p-3 rounded-control border border-border bg-surface-2 text-xs font-mono text-muted">
+          {SITE_CONFIG.CI_GREEN
+            ? 'Verified in CI on macOS.'
+            : 'Same commands, not yet tested on macOS on this verification host (tested live on Windows 11).'}
+        </div>
+
+        <section class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-xl font-bold m-0">1. Check Python 3.11 or 3.12</h2>
+            <a href="/troubleshooting/#python-too-old" class="text-xs font-mono text-accent-text hover:underline">Something wrong?</a>
+          </div>
+          <p class="text-sm text-muted m-0">
+            Ensure <code class="text-text">python3</code> is 3.11+ (via Homebrew or{' '}
+            <a href="https://www.python.org/downloads/" rel="noopener noreferrer" class="text-accent-text underline">python.org/downloads</a>).
+          </p>
+          <CodeBlock code={macCommands.pyCheck} lang="bash" label="zsh / bash" />
+        </section>
+
+        <section class="space-y-3">
+          <h2 class="text-xl font-bold m-0">2. Get the code (direct ZIP or Git)</h2>
+          <div class="p-4 rounded-control border border-border bg-surface-2 flex flex-wrap items-center justify-between gap-3">
+            <p class="text-sm text-muted m-0">Download the self-contained source bundle (<code class="text-text">{SITE_CONFIG.SOURCE_ZIP.sizeKb}</code>) directly—no Git needed.</p>
+            <a
+              href={SITE_CONFIG.SOURCE_ZIP.url}
+              download={SITE_CONFIG.SOURCE_ZIP.filename}
+              class="helix-btn-primary no-underline text-sm shrink-0"
+            >
+              Download ZIP ({SITE_CONFIG.SOURCE_ZIP.sizeKb})
+            </a>
+          </div>
+          <CodeBlock code={macCommands.zipUnpack} lang="bash" label="zsh / bash (unpack ZIP)" />
+          <CodeBlock code={macCommands.getCode} lang="bash" label="zsh / bash (Git)" />
+        </section>
+
+        <section class="space-y-2">
+          <h2 class="text-xl font-bold m-0">3. Create and activate a virtual environment</h2>
+          <CodeBlock code={macCommands.venvCreate} lang="bash" label="zsh / bash" />
+        </section>
+
+        <section class="space-y-2">
+          <h2 class="text-xl font-bold m-0">4. Install Helix workspace packages</h2>
+          <CodeBlock code={macCommands.install} lang="bash" label="zsh / bash" />
+        </section>
+
+        <section class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-xl font-bold m-0">5. Verify the CLI and MCP server</h2>
+            <a href="/troubleshooting/#helix-not-recognized" class="text-xs font-mono text-accent-text hover:underline">Something wrong?</a>
+          </div>
+          <CodeBlock code={macCommands.verify} lang="bash" label="zsh / bash" />
+          <CodeBlock
+            code={`helix-dna-cli ${SITE_CONFIG.VERSIONS.helixCli}
+helix-dna-mcp ${SITE_CONFIG.VERSIONS.helixMcp}`}
+            lang="text"
+            label="Expected output"
+          />
+        </section>
+      </div>
+
+      <!-- LINUX PANEL -->
+      <div id="panel-linux" role="tabpanel" aria-labelledby="tab-linux" data-os-panel="linux" hidden class="space-y-8">
+        <div class="p-3 rounded-control border border-border bg-surface-2 text-xs font-mono text-muted">
+          {SITE_CONFIG.CI_GREEN
+            ? 'Verified in CI on Linux.'
+            : 'Same commands, not yet tested on Linux on this verification host (tested live on Windows 11).'}
+        </div>
+
+        <section class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-xl font-bold m-0">1. Check Python 3.11 or 3.12</h2>
+            <a href="/troubleshooting/#python-too-old" class="text-xs font-mono text-accent-text hover:underline">Something wrong?</a>
+          </div>
+          <p class="text-sm text-muted m-0">Ensure <code class="text-text">python3</code> is 3.11+ and <code class="text-text">python3-venv</code> is available.</p>
+          <CodeBlock code={linuxCommands.pyCheck} lang="bash" label="bash" />
+        </section>
+
+        <section class="space-y-3">
+          <h2 class="text-xl font-bold m-0">2. Get the code (direct ZIP or Git)</h2>
+          <div class="p-4 rounded-control border border-border bg-surface-2 flex flex-wrap items-center justify-between gap-3">
+            <p class="text-sm text-muted m-0">Download the self-contained source bundle (<code class="text-text">{SITE_CONFIG.SOURCE_ZIP.sizeKb}</code>) directly—no Git needed.</p>
+            <a
+              href={SITE_CONFIG.SOURCE_ZIP.url}
+              download={SITE_CONFIG.SOURCE_ZIP.filename}
+              class="helix-btn-primary no-underline text-sm shrink-0"
+            >
+              Download ZIP ({SITE_CONFIG.SOURCE_ZIP.sizeKb})
+            </a>
+          </div>
+          <CodeBlock code={linuxCommands.zipUnpack} lang="bash" label="bash (unpack ZIP)" />
+          <CodeBlock code={linuxCommands.getCode} lang="bash" label="bash (Git)" />
+        </section>
+
+        <section class="space-y-2">
+          <h2 class="text-xl font-bold m-0">3. Create and activate a virtual environment</h2>
+          <CodeBlock code={linuxCommands.venvCreate} lang="bash" label="bash" />
+        </section>
+
+        <section class="space-y-2">
+          <h2 class="text-xl font-bold m-0">4. Install Helix workspace packages</h2>
+          <CodeBlock code={linuxCommands.install} lang="bash" label="bash" />
+        </section>
+
+        <section class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-xl font-bold m-0">5. Verify the CLI and MCP server</h2>
+            <a href="/troubleshooting/#helix-not-recognized" class="text-xs font-mono text-accent-text hover:underline">Something wrong?</a>
+          </div>
+          <CodeBlock code={linuxCommands.verify} lang="bash" label="bash" />
+          <CodeBlock
+            code={`helix-dna-cli ${SITE_CONFIG.VERSIONS.helixCli}
+helix-dna-mcp ${SITE_CONFIG.VERSIONS.helixMcp}`}
+            lang="text"
+            label="Expected output"
+          />
+        </section>
+      </div>
+    </div>
+
+    <!-- Step 6: Optional extras -->
+    <section class="space-y-4" aria-labelledby="extras-heading">
+      <h2 id="extras-heading" class="text-2xl font-bold m-0">6. Optional extras (only if you want them)</h2>
+      <div class="grid sm:grid-cols-2 gap-4">
+        {
+          extrasRows.map((extra) => (
+            <div class="helix-card min-w-0 p-4 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-mono font-semibold text-base text-accent-text">{extra.name}</span>
+                <StatusBadge label={extra.status} tone={extra.tone} />
+              </div>
+              <p class="text-sm text-muted m-0">{extra.desc}</p>
+              <CodeBlock code={extra.cmd} lang="powershell" label="Install extra" />
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- What this installs & where data lives -->
+    <section class="helix-card p-6 space-y-4" aria-labelledby="data-lives-heading">
+      <h2 id="data-lives-heading" class="text-xl font-bold m-0">What this installs and where your data lives</h2>
+      <div class="grid sm:grid-cols-2 gap-6 text-sm">
+        <div>
+          <h3 class="text-sm font-mono uppercase tracking-wider text-accent-text mt-0 mb-2">Installed Python packages</h3>
+          <ul class="space-y-1.5 text-muted pl-4 m-0">
+            <li><code class="text-text">helix-dna-core</code> ({SITE_CONFIG.VERSIONS.helixCore}) — engine, SQLite store, FTS5, .dna codec</li>
+            <li><code class="text-text">helix-dna-cli</code> ({SITE_CONFIG.VERSIONS.helixCli}) — <code class="text-text">helix</code> CLI (adds <code class="text-text">pynacl</code>, <code class="text-text">typer</code>, <code class="text-text">rich</code>)</li>
+            <li><code class="text-text">helix-dna-mcp</code> ({SITE_CONFIG.VERSIONS.helixMcp}) — <code class="text-text">helix-mcp</code> server (adds <code class="text-text">mcp</code>)</li>
+            <li><code class="text-text">helix-dna-sdk</code> ({SITE_CONFIG.VERSIONS.helixSdkPython}) — Python programmatic SDK</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-sm font-mono uppercase tracking-wider text-accent-text mt-0 mb-2">Local storage directory (<code class="text-text">HELIX_STRAND</code> defaults to <code class="text-text">default</code>)</h3>
+          <ul class="space-y-1.5 text-muted pl-4 m-0">
+            <li><strong>Override any OS:</strong> <code class="text-text">HELIX_HOME</code></li>
+            <li><strong>Windows:</strong> <code class="text-text">%APPDATA%\helix\default.helix.db</code></li>
+            <li><strong>Linux:</strong> <code class="text-text">$XDG_DATA_HOME/helix</code> or <code class="text-text">~/.local/share/helix</code></li>
+            <li><strong>macOS:</strong> <code class="text-text">~/.local/share/helix</code> (or <code class="text-text">$XDG_DATA_HOME/helix</code>)</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="flex flex-wrap gap-3">
+      <a href="/quickstart/" class="helix-btn-primary no-underline">Next: 5-minute quickstart &rarr;</a>
+      <a href="/troubleshooting/" class="helix-btn-secondary no-underline">Troubleshooting &amp; FAQ</a>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  const tabBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-os-tab]'));
+  const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-os-panel]'));
+  const copyAllBtn = document.getElementById('copy-all-os-btn');
+  const copyAllLabel = document.getElementById('copy-all-os-label');
+
+  let activeOs: 'windows' | 'macos' | 'linux' = 'windows';
+
+  function detectDefaultOs(): 'windows' | 'macos' | 'linux' {
+    try {
+      const saved = localStorage.getItem('helix-install-os');
+      if (saved === 'windows' || saved === 'macos' || saved === 'linux') return saved;
+    } catch {
+      // Ignore storage failure
+    }
+    const plat = (navigator.platform || navigator.userAgent || '').toLowerCase();
+    if (plat.includes('mac')) return 'macos';
+    if (plat.includes('linux')) return 'linux';
+    return 'windows';
+  }
+
+  function selectOs(os: 'windows' | 'macos' | 'linux', persist = true) {
+    activeOs = os;
+    tabBtns.forEach((btn) => {
+      const isTarget = btn.dataset.osTab === os;
+      btn.setAttribute('aria-selected', isTarget ? 'true' : 'false');
+      btn.className = isTarget
+        ? 'min-h-[44px] px-4 py-2 rounded-control border border-accent bg-accent text-accent-fg font-mono text-sm font-semibold'
+        : 'min-h-[44px] px-4 py-2 rounded-control border border-border bg-surface-2 text-text font-mono text-sm font-medium hover:border-accent-text';
+    });
+    panels.forEach((panel) => {
+      if (panel.dataset.osPanel === os) panel.removeAttribute('hidden');
+      else panel.setAttribute('hidden', '');
+    });
+    if (persist) {
+      try {
+        localStorage.setItem('helix-install-os', os);
+      } catch {
+        // Ignore storage failure
+      }
+    }
+  }
+
+  tabBtns.forEach((btn, idx) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.osTab as 'windows' | 'macos' | 'linux';
+      if (target) selectOs(target);
+    });
+    btn.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const dir = e.key === 'ArrowRight' ? 1 : -1;
+        const nextBtn = tabBtns[(idx + dir + tabBtns.length) % tabBtns.length];
+        nextBtn.focus();
+        const target = nextBtn.dataset.osTab as 'windows' | 'macos' | 'linux';
+        if (target) selectOs(target);
+      }
+    });
+  });
+
+  copyAllBtn?.addEventListener('click', async () => {
+    const pre = document.getElementById(`all-cmd-${activeOs}`);
+    const text = pre?.textContent?.trim() ?? '';
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      if (copyAllLabel) copyAllLabel.textContent = `Copied all (${activeOs})`;
+      window.setTimeout(() => {
+        if (copyAllLabel) copyAllLabel.textContent = 'Copy all steps';
+      }, 1800);
+    } catch {
+      // Ignore clipboard restriction
+    }
+  });
+
+  selectOs(detectDefaultOs(), false);
+</script>

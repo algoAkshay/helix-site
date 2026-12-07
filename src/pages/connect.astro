@@ -1,0 +1,116 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CodeBlock from '../components/CodeBlock.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import { AGENTS_DATA } from '../data/helixFacts';
+import { formatInlineCode } from '../lib/formatInline';
+---
+
+<BaseLayout
+  title="Connect your agent"
+  description="Connect Claude Code, Cursor, Claude Desktop, VS Code, Windsurf, Gemini CLI, Zed, Codex, or any custom MCP client to Helix safely."
+  currentPath="/connect/"
+>
+  <div class="max-w-5xl space-y-8">
+    <header class="space-y-3">
+      <p class="font-mono text-xs uppercase tracking-wider text-accent-text m-0">MCP integration</p>
+      <h1 class="font-display text-3xl sm:text-5xl font-bold m-0">Connect your AI coding agent</h1>
+      <p class="text-base sm:text-lg text-muted m-0">
+        Helix exposes 12 memory tools over standard input/output (MCP — Model Context Protocol). One command writes or previews the config entry for each supported tool.
+      </p>
+
+      <div class="helix-card p-4 bg-surface-2 space-y-1.5 text-sm">
+        <p class="font-semibold text-text m-0">Safe file editing built into <code class="text-accent-text">helix connect</code></p>
+        <ul class="m-0 pl-5 text-muted space-y-1">
+          <li>Creates a <code class="text-text">&lt;filename&gt;.bak</code> backup before modifying any existing config file.</li>
+          <li>Merges only the <code class="text-text">"helix"</code> server entry—existing MCP servers and settings stay intact.</li>
+          <li>Refuses to overwrite JSON files that contain comments or trailing commas (exits with an error and asks you to paste <code class="text-text">--print</code> manually).</li>
+          <li>No built-in <code class="text-text">disconnect</code> subcommand yet—remove the <code class="text-text">"helix"</code> key or restore the <code class="text-text">.bak</code> file to undo.</li>
+        </ul>
+      </div>
+    </header>
+
+    <!-- Quick index -->
+    <nav aria-label="Agent quick jump" class="flex flex-wrap gap-2">
+      {
+        AGENTS_DATA.map((a) => (
+          <a
+            href={`#${a.id}`}
+            class="min-h-[40px] px-3 py-1.5 rounded-control border border-border bg-surface text-xs font-mono text-text hover:border-accent-text no-underline inline-flex items-center"
+          >
+            {a.displayName}
+          </a>
+        ))
+      }
+      <a
+        href="#custom-agent"
+        class="min-h-[40px] px-3 py-1.5 rounded-control border border-border bg-surface text-xs font-mono text-accent-text hover:border-accent-text no-underline inline-flex items-center"
+      >
+        Custom (--path)
+      </a>
+    </nav>
+
+    <!-- Agent sections -->
+    <div class="grid gap-6">
+      {
+        AGENTS_DATA.map((agent) => (
+          <article id={agent.id} class="helix-card min-w-0 p-5 sm:p-6 space-y-4 scroll-mt-24">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-2xl font-bold m-0">{agent.displayName}</h2>
+                <p class="text-xs font-mono text-muted mt-1 mb-0 break-all">
+                  Target file: <code class="text-text">{agent.configPath}</code> · Key: <code class="text-text">{agent.configKey}</code> ({agent.format})
+                </p>
+              </div>
+              <StatusBadge
+                label={agent.status === 'tested-live' ? 'Tested live' : 'Config generated (isolated test)'}
+                tone={agent.status === 'tested-live' ? 'ok' : 'exp'}
+              />
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-4">
+              <div class="min-w-0">
+                <p class="text-xs font-mono uppercase tracking-wider text-muted m-0">Run command (add <code class="text-text">--print</code> to preview)</p>
+                <CodeBlock code={agent.command} lang="powershell" label="CLI" />
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-mono uppercase tracking-wider text-muted m-0">Generated config entry</p>
+                <CodeBlock code={agent.snippet} lang={agent.format === 'TOML' ? 'toml' : 'json'} label={agent.format} />
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4 pt-2 border-t border-border text-sm">
+              <div>
+                <p class="font-semibold text-text mt-0 mb-1">Confirm it worked</p>
+                <p class="text-muted m-0" set:html={formatInlineCode(agent.confirmNote)} />
+              </div>
+              <div>
+                <p class="font-semibold text-text mt-0 mb-1">How to undo</p>
+                <p class="text-muted m-0" set:html={formatInlineCode(agent.undoNote)} />
+              </div>
+            </div>
+          </article>
+        ))
+      }
+
+      <!-- Custom agent section -->
+      <article id="custom-agent" class="helix-card min-w-0 p-5 sm:p-6 space-y-4 scroll-mt-24">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold m-0">Any custom MCP client (<code class="text-accent-text">--path</code>)</h2>
+            <p class="text-xs font-mono text-muted mt-1 mb-0">Works with any JSON-configured MCP host.</p>
+          </div>
+          <StatusBadge label="Tested via --path" tone="ok" />
+        </div>
+        <CodeBlock
+          code={`helix connect custom --path ./path/to/mcp.json --key mcpServers`}
+          lang="powershell"
+          label="Custom path command"
+        />
+        <p class="text-sm text-muted m-0">
+          When targeting a custom file, <code class="text-text">helix connect</code> creates a <code class="text-text">.bak</code> copy alongside the file and preserves sibling servers inside the target JSON object.
+        </p>
+      </article>
+    </div>
+  </div>
+</BaseLayout>

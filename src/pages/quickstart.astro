@@ -1,0 +1,134 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CodeBlock from '../components/CodeBlock.astro';
+---
+
+<BaseLayout
+  title="Quickstart"
+  description="Your first 5 minutes with Helix: initialize a local strand, add facts, search, supersede a changed decision, export a signed .dna archive, and detect tampering."
+  currentPath="/quickstart/"
+>
+  <div class="max-w-4xl space-y-8">
+    <header class="space-y-3">
+      <p class="font-mono text-xs uppercase tracking-wider text-accent-text m-0">First 5 minutes</p>
+      <h1 class="font-display text-3xl sm:text-5xl font-bold m-0">Helix Quickstart</h1>
+      <p class="text-base sm:text-lg text-muted m-0">
+        Every command and output below was captured verbatim on Windows 11 with Python 3.12.1 and a throwaway <code class="text-text">HELIX_HOME</code> using the offline hashing embedder.
+      </p>
+    </header>
+
+    <section class="helix-card p-5 space-y-2">
+      <h2 class="text-xl font-bold m-0">0. Isolate your test session (optional)</h2>
+      <p class="text-sm text-muted m-0">
+        Set <code class="text-text">HELIX_HOME</code> if you want a disposable folder, or omit it to use your OS default directory. Setting <code class="text-text">HELIX_EMBEDDINGS_PROVIDER=hashing</code> keeps embeddings deterministic and offline even if <code class="text-text">fastembed</code> is installed.
+      </p>
+      <CodeBlock
+        code={`$env:HELIX_HOME = "$env:TEMP\\helix-demo"
+$env:HELIX_EMBEDDINGS_PROVIDER = "hashing"`}
+        lang="powershell"
+        label="PowerShell"
+      />
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-2xl font-bold m-0">1. Create your local strand</h2>
+      <p class="text-sm text-muted m-0">A <strong>strand</strong> is a local SQLite database file holding your memories and graph edges.</p>
+      <CodeBlock code={`helix init`} lang="powershell" label="Command" />
+      <CodeBlock
+        code={`Helix strand ready
+  strand:     <HELIX_HOME>\\default.helix.db
+  embeddings: helix-hashing-v1-256 (256d)
+  memories:   0`}
+        lang="text"
+        label="Captured output"
+      />
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-2xl font-bold m-0">2. Teach Helix two project facts</h2>
+      <CodeBlock
+        code={`helix add "We use Postgres for billing." --scope project:billing
+helix add "All REST API errors use RFC-7807 JSON problem details." --scope project:billing`}
+        lang="powershell"
+        label="Command"
+      />
+      <CodeBlock
+        code={`ADD fact_we-use-postgres-for-billing_m997ktzd5pz8
+ADD fact_all-rest-api-errors-use-rfc_m997kw14na76`}
+        lang="text"
+        label="Captured output"
+      />
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-2xl font-bold m-0">3. Search locally</h2>
+      <CodeBlock code={`helix search "which database for billing" --scope project:billing`} lang="powershell" label="Command" />
+      <CodeBlock
+        code={`┏━━━━━━━┳━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ score ┃ type ┃ memory                                                 ┃
+┡━━━━━━━╇━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│  0.65 │ fact │ We use Postgres for billing.                           │
+│  0.37 │ fact │ All REST API errors use RFC-7807 JSON problem details. │
+└───────┴──────┴────────────────────────────────────────────────────────┘`}
+        lang="text"
+        label="Captured output"
+      />
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-2xl font-bold m-0">4. Update a decision (supersede)</h2>
+      <p class="text-sm text-muted m-0">
+        When your stack changes, adding the replacement fact closes the old fact (<code class="text-text">SUPERSEDE</code>) and preserves history. Search returns the new fact immediately.
+      </p>
+      <CodeBlock
+        code={`helix add "We now use MySQL for billing, no longer Postgres." --scope project:billing
+helix search "which database for billing" --scope project:billing`}
+        lang="powershell"
+        label="Command"
+      />
+      <CodeBlock
+        code={`SUPERSEDE fact_we-now-use-mysql-for-billing_m997ky86d3fv
+┏━━━━━━━┳━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ score ┃ type ┃ memory                                                 ┃
+┡━━━━━━━╇━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│  0.61 │ fact │ We now use MySQL for billing, no longer Postgres.      │
+│  0.37 │ fact │ All REST API errors use RFC-7807 JSON problem details. │
+└───────┴──────┴────────────────────────────────────────────────────────┘`}
+        lang="text"
+        label="Captured output"
+      />
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-2xl font-bold m-0">5. Export, verify, and detect file corruption</h2>
+      <CodeBlock
+        code={`helix export demo-brain.dna --passphrase demo-pass
+helix verify demo-brain.dna`}
+        lang="powershell"
+        label="Command"
+      />
+      <CodeBlock
+        code={`exported -> <HELIX_HOME>\\demo-brain.dna
+  version 1 · 2 memories · 4 edges
+  merkle 075e8748b7489467…  signed by fbe0e15e66a9af66…
+signature: valid   integrity hash: valid
+signed by: fbe0e15e66a9af6670b292dffb49b714a4687e836380fa76cc5a815abe4c3938`}
+        lang="text"
+        label="Captured output"
+      />
+      <p class="text-sm text-muted m-0">
+        If a byte in the compressed <code class="text-text">.dna</code> stream is corrupted, <code class="text-text">helix verify</code> rejects it with exit code <code class="text-text">1</code>:
+      </p>
+      <CodeBlock
+        code={`not a valid .dna strand: Bad CRC-32 for file 'strand.db.enc'`}
+        lang="text"
+        label="Captured error on tampered archive (exit 1)"
+      />
+    </section>
+
+    <div class="flex flex-wrap gap-3">
+      <a href="/connect/" class="helix-btn-primary no-underline">Next: Connect your coding agent &rarr;</a>
+      <a href="/how-it-works/" class="helix-btn-secondary no-underline">How Helix works under the hood</a>
+    </div>
+  </div>
+</BaseLayout>

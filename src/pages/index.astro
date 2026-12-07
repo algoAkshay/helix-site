@@ -1,0 +1,193 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroTerminal from '../components/HeroTerminal.astro';
+import MemoryOverTime from '../components/MemoryOverTime.astro';
+import HelixMark from '../components/HelixMark.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import { AGENTS_DATA } from '../data/helixFacts';
+import { SITE_CONFIG } from '../site.config';
+---
+
+<BaseLayout
+  title="Helix"
+  description="A local-first, portable memory layer for AI coding agents. Stored in SQLite on your machine, shared over MCP, and exported as signed encrypted .dna files."
+  currentPath="/"
+>
+  <!-- Hero -->
+  <section class="relative grid lg:grid-cols-[1.05fr_1.15fr] gap-8 lg:gap-10 items-center pt-2 pb-6">
+    <div class="space-y-6 relative z-10 min-w-0">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <StatusBadge
+          label={SITE_CONFIG.PYPI_PUBLISHED ? 'PyPI release live' : 'Beta: install from source'}
+          tone={SITE_CONFIG.PYPI_PUBLISHED ? 'ok' : 'exp'}
+        />
+        <span class="font-mono text-xs text-muted">
+          {SITE_CONFIG.CI_GREEN ? 'Tested in CI on Windows, macOS & Linux' : 'Tested on Windows (Python 3.12)'}
+        </span>
+      </div>
+
+      <h1 class="font-display text-4xl sm:text-5xl lg:text-[56px] font-bold leading-[1.06] m-0">
+        Your coding agent forgets everything between sessions. <span class="text-accent-text">Helix keeps it local.</span>
+      </h1>
+
+      <p class="text-base sm:text-lg text-muted max-w-xl m-0">
+        Helix is a local-first memory layer that stores project decisions and preferences in a plain SQLite file on your machine, serves them over MCP (Model Context Protocol), and exports encrypted <code class="text-text">.dna</code> snapshots you control.
+      </p>
+
+      <div class="flex flex-wrap items-center gap-3 pt-1">
+        <a href="/install/" class="helix-btn-primary no-underline text-base">
+          Install from source
+        </a>
+        <a
+          href={SITE_CONFIG.SOURCE_ZIP.url}
+          download={SITE_CONFIG.SOURCE_ZIP.filename}
+          class="helix-btn-secondary no-underline text-base"
+        >
+          Download ZIP ({SITE_CONFIG.SOURCE_ZIP.sizeKb})
+        </a>
+        <a href={SITE_CONFIG.GITHUB_URL} rel="noopener noreferrer" class="helix-btn-secondary no-underline text-base">
+          GitHub
+        </a>
+        <a href="/quickstart/" class="text-sm font-mono text-accent-text hover:underline px-2 py-2 min-h-[44px] inline-flex items-center">
+          5-minute quickstart &rarr;
+        </a>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 pt-2 border-t border-border max-w-lg text-xs">
+        <div>
+          <div class="font-mono text-text font-semibold">$0 by default</div>
+          <div class="text-muted">No account or API key</div>
+        </div>
+        <div>
+          <div class="font-mono text-text font-semibold">100% offline core</div>
+          <div class="text-muted">Single SQLite database</div>
+        </div>
+        <div>
+          <div class="font-mono text-text font-semibold">Apache-2.0</div>
+          <div class="text-muted">Version {SITE_CONFIG.VERSIONS.helixDna}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="relative min-w-0">
+      <div class="hidden xl:block absolute -right-10 -top-10 opacity-30 -z-0">
+        <HelixMark variant="hero" class="w-48 h-80" />
+      </div>
+      <div class="relative z-10">
+        <HeroTerminal />
+      </div>
+    </div>
+  </section>
+
+  <HelixMark variant="divider" />
+
+  <!-- Problem & How Helix Helps -->
+  <section class="grid md:grid-cols-2 gap-6" aria-labelledby="problem-heading">
+    <div class="helix-card p-6">
+      <p class="font-mono text-xs uppercase tracking-wider text-muted mt-0 mb-2">The problem</p>
+      <h2 id="problem-heading" class="text-2xl font-bold mt-0 mb-3">Every new session resets to zero</h2>
+      <p class="text-sm sm:text-base text-muted mb-0">
+        You explain your database choices, test framework, and project gotchas repeatedly—and whenever you switch between Claude Code, Cursor, VS Code, or Codex, that context stays trapped inside one tool or disappears when the window closes.
+      </p>
+    </div>
+
+    <div class="helix-card p-6">
+      <p class="font-mono text-xs uppercase tracking-wider text-accent-text mt-0 mb-2">How it stays yours</p>
+      <h2 class="text-2xl font-bold mt-0 mb-3">A local database you can inspect and move</h2>
+      <p class="text-sm sm:text-base text-muted mb-0">
+        Helix runs locally on your computer with zero cloud sign-up and no required LLM key. Memories live inside a single <code class="text-text">.helix.db</code> file (<code class="text-text">%APPDATA%\helix</code> or <code class="text-text">~/.local/share/helix</code>), and you can delete the folder at any time.
+      </p>
+    </div>
+  </section>
+
+  <HelixMark variant="divider" />
+
+  <!-- Core Features -->
+  <section aria-labelledby="features-heading">
+    <div class="mb-6">
+      <p class="font-mono text-xs uppercase tracking-wider text-accent-text m-0">Core capabilities</p>
+      <h2 id="features-heading" class="text-2xl sm:text-3xl font-bold mt-1 mb-0">Built for plain inspection, not black boxes</h2>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <article class="helix-card p-5">
+        <h3 class="text-lg font-semibold mt-0 mb-2">Hybrid local recall</h3>
+        <p class="text-sm text-muted m-0">
+          Combines 256-dim local vectors and SQLite FTS5 BM25 keyword search using Reciprocal Rank Fusion plus 1-hop graph expansion—zero LLM calls on lookup.
+        </p>
+      </article>
+
+      <article class="helix-card p-5">
+        <h3 class="text-lg font-semibold mt-0 mb-2">Tracks changed facts</h3>
+        <p class="text-sm text-muted m-0">
+          When your team switches from Postgres to MySQL, Helix marks the old fact superseded instead of keeping two conflicting answers side-by-side.
+        </p>
+      </article>
+
+      <article class="helix-card p-5">
+        <h3 class="text-lg font-semibold mt-0 mb-2">Signed, encrypted .dna</h3>
+        <p class="text-sm text-muted m-0">
+          Export a single <code class="text-text">.dna</code> file protected with Argon2id key wrapping, XChaCha20-Poly1305 encryption, Ed25519 signature, and Merkle verification.
+        </p>
+      </article>
+
+      <article class="helix-card p-5">
+        <h3 class="text-lg font-semibold mt-0 mb-2">Works across 8 agents</h3>
+        <p class="text-sm text-muted m-0">
+          Run <code class="text-text">helix connect &lt;agent&gt;</code> to write an MCP server config with automatic <code class="text-text">.bak</code> backups and strict JSON safety checks.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <HelixMark variant="divider" />
+
+  <!-- Memory Over Time -->
+  <section aria-labelledby="evolution-heading" class="space-y-4">
+    <div>
+      <p class="font-mono text-xs uppercase tracking-wider text-accent-text m-0">Interactive example</p>
+      <h2 id="evolution-heading" class="text-2xl sm:text-3xl font-bold mt-1 mb-0">Memory that updates when decisions change</h2>
+    </div>
+    <MemoryOverTime />
+  </section>
+
+  <HelixMark variant="divider" />
+
+  <!-- Supported Agents -->
+  <section aria-labelledby="agents-heading" class="space-y-5">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="font-mono text-xs uppercase tracking-wider text-accent-text m-0">MCP clients</p>
+        <h2 id="agents-heading" class="text-2xl sm:text-3xl font-bold mt-1 mb-0">Supported coding agents</h2>
+        <p class="text-sm text-muted mt-1 mb-0">
+          Connect any compatible client over stdio MCP. Any other MCP host is supported via <code class="text-text">--path</code> and <code class="text-text">--key</code>.
+        </p>
+      </div>
+      <a href="/connect/" class="helix-btn-secondary no-underline text-sm">
+        Agent setup guide &rarr;
+      </a>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      {
+        AGENTS_DATA.map((agent) => (
+          <a
+            href={`/connect/#${agent.id}`}
+            class="helix-card min-w-0 p-4 no-underline hover:border-accent-text transition-colors flex flex-col justify-between gap-2.5"
+          >
+            <div class="space-y-2">
+              <div class="font-display font-semibold text-base text-text leading-snug">{agent.displayName}</div>
+              <div>
+                <StatusBadge
+                  label={agent.status === 'tested-live' ? 'Tested live' : 'Config generated'}
+                  tone={agent.status === 'tested-live' ? 'ok' : 'exp'}
+                />
+              </div>
+            </div>
+            <div class="font-mono text-xs text-muted truncate pt-1 border-t border-border/60">{agent.command}</div>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

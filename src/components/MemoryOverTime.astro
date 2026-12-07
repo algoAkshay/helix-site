@@ -1,0 +1,132 @@
+---
+import StatusBadge from './StatusBadge.astro';
+---
+
+<div class="helix-card p-5 sm:p-6">
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+    <div>
+      <h3 class="text-lg font-semibold m-0">Fact evolution over time (bi-temporal supersession)</h3>
+      <p class="text-sm text-muted mt-1 mb-0">
+        When your stack changes, Helix closes the old fact instead of deleting history, and links a <code class="text-accent-text">supersedes</code> edge.
+      </p>
+    </div>
+    <div class="flex items-center gap-2" role="group" aria-label="Memory timeline stage">
+      <button
+        type="button"
+        id="mot-t1"
+        aria-pressed="false"
+        class="min-h-[40px] px-3 py-1.5 rounded-control border border-border bg-surface-2 text-xs font-mono text-text hover:border-accent-text"
+      >
+        Step 1: Initial fact
+      </button>
+      <button
+        type="button"
+        id="mot-t2"
+        aria-pressed="true"
+        class="min-h-[40px] px-3 py-1.5 rounded-control border border-accent bg-accent text-accent-fg text-xs font-mono font-semibold"
+      >
+        Step 2: Superseded
+      </button>
+    </div>
+  </div>
+
+  <div class="grid gap-4 md:grid-cols-[1fr_auto_1fr] items-stretch">
+    <!-- Old Fact Card -->
+    <article
+      id="mot-old-card"
+      class="rounded-control border border-dashed border-border bg-surface-2 p-4"
+    >
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span class="font-mono text-xs text-muted">fact_we-use-postgres...</span>
+        <span id="mot-old-badge-sup"><StatusBadge label="Superseded" tone="exp" /></span>
+        <span id="mot-old-badge-act" hidden><StatusBadge label="Active" tone="ok" /></span>
+      </div>
+      <p class="text-sm font-medium text-text mb-2" id="mot-old-quote">
+        "We use Postgres for billing."
+      </p>
+      <dl class="text-xs font-mono text-muted space-y-1 m-0">
+        <div class="flex justify-between gap-2">
+          <dt>scope:</dt>
+          <dd class="m-0">project:billing</dd>
+        </div>
+        <div class="flex justify-between gap-2">
+          <dt>valid_to:</dt>
+          <dd class="m-0" id="mot-valid-to">closed (t2)</dd>
+        </div>
+      </dl>
+    </article>
+
+    <!-- Connector -->
+    <div id="mot-edge" class="flex md:flex-col items-center justify-center gap-1 py-1 px-2 text-xs font-mono text-accent-text">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true" class="rotate-90 md:rotate-0">
+        <path d="M4 14H22M22 14L17 9M22 14L17 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <span>supersedes</span>
+    </div>
+
+    <!-- New Fact Card -->
+    <article
+      id="mot-new-card"
+      class="rounded-control border border-[var(--status-ok)] bg-surface-2 p-4 transition-opacity duration-200"
+    >
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span class="font-mono text-xs text-muted">fact_we-now-use-mysql...</span>
+        <StatusBadge label="Active" tone="ok" />
+      </div>
+      <p class="text-sm font-medium text-text mb-2">
+        "We now use MySQL for billing, no longer Postgres."
+      </p>
+      <dl class="text-xs font-mono text-muted space-y-1 m-0">
+        <div class="flex justify-between gap-2">
+          <dt>scope:</dt>
+          <dd class="m-0">project:billing</dd>
+        </div>
+        <div class="flex justify-between gap-2">
+          <dt>CLI op:</dt>
+          <dd class="m-0 text-accent-text">SUPERSEDE</dd>
+        </div>
+      </dl>
+    </article>
+  </div>
+</div>
+
+<script>
+  const btn1 = document.getElementById('mot-t1');
+  const btn2 = document.getElementById('mot-t2');
+  const oldCard = document.getElementById('mot-old-card');
+  const newCard = document.getElementById('mot-new-card');
+  const edge = document.getElementById('mot-edge');
+  const badgeSup = document.getElementById('mot-old-badge-sup');
+  const badgeAct = document.getElementById('mot-old-badge-act');
+  const validTo = document.getElementById('mot-valid-to');
+
+  function setStage(stage: 1 | 2) {
+    if (!btn1 || !btn2 || !oldCard || !newCard || !edge || !badgeSup || !badgeAct || !validTo) return;
+    if (stage === 1) {
+      btn1.setAttribute('aria-pressed', 'true');
+      btn2.setAttribute('aria-pressed', 'false');
+      btn1.className = 'min-h-[40px] px-3 py-1.5 rounded-control border border-accent bg-accent text-accent-fg text-xs font-mono font-semibold';
+      btn2.className = 'min-h-[40px] px-3 py-1.5 rounded-control border border-border bg-surface-2 text-xs font-mono text-text hover:border-accent-text';
+      badgeSup.setAttribute('hidden', '');
+      badgeAct.removeAttribute('hidden');
+      validTo.textContent = 'open (current)';
+      oldCard.className = 'rounded-control border border-[var(--status-ok)] bg-surface-2 p-4';
+      newCard.className = 'rounded-control border border-dashed border-border bg-surface-2 p-4';
+      edge.className = 'flex md:flex-col items-center justify-center gap-1 py-1 px-2 text-xs font-mono text-muted';
+    } else {
+      btn1.setAttribute('aria-pressed', 'false');
+      btn2.setAttribute('aria-pressed', 'true');
+      btn2.className = 'min-h-[40px] px-3 py-1.5 rounded-control border border-accent bg-accent text-accent-fg text-xs font-mono font-semibold';
+      btn1.className = 'min-h-[40px] px-3 py-1.5 rounded-control border border-border bg-surface-2 text-xs font-mono text-text hover:border-accent-text';
+      badgeAct.setAttribute('hidden', '');
+      badgeSup.removeAttribute('hidden');
+      validTo.textContent = 'closed (t2)';
+      oldCard.className = 'rounded-control border border-dashed border-border bg-surface-2 p-4';
+      newCard.className = 'rounded-control border border-[var(--status-ok)] bg-surface-2 p-4';
+      edge.className = 'flex md:flex-col items-center justify-center gap-1 py-1 px-2 text-xs font-mono text-accent-text';
+    }
+  }
+
+  btn1?.addEventListener('click', () => setStage(1));
+  btn2?.addEventListener('click', () => setStage(2));
+</script>

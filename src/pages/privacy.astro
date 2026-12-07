@@ -1,0 +1,100 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CodeBlock from '../components/CodeBlock.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import { PRIVACY_INVENTORY } from '../data/helixFacts';
+---
+
+<BaseLayout
+  title="Privacy and local-first"
+  description="Evidence-backed network inventory, offline verification, telemetry guarantees, secret redaction, and how to delete all Helix data cleanly."
+  currentPath="/privacy/"
+>
+  <div class="max-w-5xl space-y-8">
+    <header class="space-y-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <StatusBadge label="Verified: 0 network calls in default stack" tone="ok" />
+        <StatusBadge label="HELIX_TELEMETRY=off" tone="ok" />
+      </div>
+      <h1 class="font-display text-3xl sm:text-5xl font-bold m-0">Privacy and local-first guarantees</h1>
+      <p class="text-base sm:text-lg text-muted max-w-3xl m-0">
+        Core memory operations run locally with SQLite, heuristic extraction, and the offline hashing embedder. There is no telemetry client or analytics endpoint anywhere in the repository.
+      </p>
+    </header>
+
+    <!-- Empirical proof -->
+    <section class="helix-card p-6 space-y-3">
+      <h2 class="text-xl font-bold m-0">Verified offline behavior</h2>
+      <p class="text-sm text-muted m-0">
+        As recorded in <code class="text-text">docs/PRIVACY.md</code>, core operations (<code class="text-text">remember()</code>, <code class="text-text">recall()</code>, <code class="text-text">export_strand()</code>, and <code class="text-text">verify_strand()</code>) were executed with Python's <code class="text-text">socket.socket</code> and <code class="text-text">urllib.request.urlopen</code> monkeypatched to raise an error, and completed with exit code <code class="text-text">0</code>.
+      </p>
+      <ul class="text-sm text-muted pl-5 space-y-1 m-0">
+        <li><strong>Telemetry:</strong> <code class="text-text">Config.telemetry</code> defaults to <code class="text-text">"off"</code> (<code class="text-text">config.py:107</code>).</li>
+        <li><strong>Secret &amp; PII redaction:</strong> Secrets are stripped before storage; PII redaction (<code class="text-text">HELIX_REDACT_PII=1</code>) is on by default (<code class="text-text">config.py:110-112</code>).</li>
+        <li><strong>Local server logs:</strong> <code class="text-text">daemon.py</code> and <code class="text-text">relay.py</code> override <code class="text-text">log_message</code> as a no-op so request bodies and bearer headers are not logged.</li>
+        <li><strong>Opt-in Gemini error caveat:</strong> If you opt into <code class="text-text">GeminiProvider</code> (<code class="text-text">providers.py:73</code>), Gemini's REST URL carries <code class="text-text">?key=...</code> and failed calls wrap <code class="text-text">urllib</code> errors as <code class="text-text">ProviderError(str(exc))</code>; avoid logging raw <code class="text-text">ProviderError</code> strings if you enable Gemini.</li>
+      </ul>
+    </section>
+
+    <!-- Complete network inventory -->
+    <section class="space-y-3" aria-labelledby="inventory-heading">
+      <h2 id="inventory-heading" class="text-2xl font-bold m-0">Complete network-capable code inventory</h2>
+      <p class="text-sm text-muted m-0">
+        Every socket or HTTP client across <code class="text-text">packages/*/src/</code> requires explicit user opt-in:
+      </p>
+
+      <div class="helix-card overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm min-w-[680px]">
+          <thead>
+            <tr class="border-b border-border bg-surface-2 text-xs font-mono uppercase text-muted">
+              <th class="p-3.5">Source</th>
+              <th class="p-3.5">Mechanism</th>
+              <th class="p-3.5">When Triggered</th>
+              <th class="p-3.5">Default State</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border">
+            {
+              PRIVACY_INVENTORY.map((row) => (
+                <tr>
+                  <td class="p-3.5 font-mono text-xs text-accent-text whitespace-nowrap">{row.source}</td>
+                  <td class="p-3.5 text-text font-medium">{row.mechanism}</td>
+                  <td class="p-3.5 text-muted">{row.trigger}</td>
+                  <td class="p-3.5 text-muted font-mono text-xs">{row.defaultState}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Data location & erasure -->
+    <section class="helix-card p-6 space-y-4">
+      <h2 class="text-2xl font-bold m-0">Where your data lives and how to delete it</h2>
+      <div class="grid sm:grid-cols-3 gap-4 text-sm">
+        <div class="p-4 rounded-control border border-border bg-surface-2">
+          <div class="font-mono font-semibold text-text mb-1">Windows</div>
+          <code class="text-xs text-accent-text">%APPDATA%\helix</code>
+        </div>
+        <div class="p-4 rounded-control border border-border bg-surface-2">
+          <div class="font-mono font-semibold text-text mb-1">macOS</div>
+          <code class="text-xs text-accent-text">~/.local/share/helix</code>
+        </div>
+        <div class="p-4 rounded-control border border-border bg-surface-2">
+          <div class="font-mono font-semibold text-text mb-1">Linux</div>
+          <code class="text-xs text-accent-text">$XDG_DATA_HOME/helix</code> <span class="text-xs text-muted">(or ~/.local/share/helix)</span>
+        </div>
+      </div>
+      <p class="text-sm text-muted m-0">
+        Override any platform with <code class="text-text">HELIX_HOME</code>. Deleting that directory erases all stored memories, edges, history, and <code class="text-text">helix-identity</code> signing keys. If you exported standalone <code class="text-text">.dna</code> files elsewhere, delete those files as well.
+      </p>
+      <CodeBlock
+        code={`# Windows PowerShell full data removal (plus any exported .dna files)
+Remove-Item -Recurse -Force "$env:APPDATA\\helix"`}
+        lang="powershell"
+        label="Delete local data"
+      />
+    </section>
+  </div>
+</BaseLayout>

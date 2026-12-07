@@ -1,0 +1,144 @@
+---
+import { HERO_TERMINAL_LINES } from '../data/helixFacts';
+
+const fullTranscript = HERO_TERMINAL_LINES.map((item) =>
+  item.kind === 'cmd' ? `$ ${item.text}` : item.text,
+).join('\n');
+---
+
+<section class="helix-card overflow-hidden" aria-label="Helix CLI session replay">
+  <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-border bg-surface-2">
+    <div class="flex items-center gap-2 text-xs font-mono text-muted">
+      <span class="w-2.5 h-2.5 rounded-full border border-border bg-surface" aria-hidden="true"></span>
+      <span class="w-2.5 h-2.5 rounded-full border border-border bg-surface" aria-hidden="true"></span>
+      <span class="w-2.5 h-2.5 rounded-full bg-accent" aria-hidden="true"></span>
+      <span>captured CLI session · hashing embedder (Windows 11)</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button
+        type="button"
+        id="hero-term-skip"
+        class="min-h-[36px] px-2.5 py-1 rounded-control border border-border bg-surface text-xs font-mono text-text hover:border-accent-text"
+      >
+        Skip
+      </button>
+      <button
+        type="button"
+        id="hero-term-replay"
+        class="min-h-[36px] px-2.5 py-1 rounded-control border border-border bg-surface text-xs font-mono text-text hover:border-accent-text"
+      >
+        Replay
+      </button>
+      <button
+        type="button"
+        id="hero-term-transcript-toggle"
+        aria-expanded="false"
+        aria-controls="hero-term-transcript"
+        class="min-h-[36px] px-2.5 py-1 rounded-control border border-border bg-surface text-xs font-mono text-accent-text hover:border-accent-text"
+      >
+        Plain transcript
+      </button>
+    </div>
+  </div>
+
+  <div class="p-4 sm:p-5 bg-bg font-mono text-[13px] sm:text-[14px] leading-relaxed overflow-x-auto min-h-[290px]" id="hero-term-stage">
+    {
+      HERO_TERMINAL_LINES.map((entry, idx) => (
+        <div
+          class="mb-2.5 last:mb-0 transition-opacity duration-200"
+          data-term-step={idx}
+        >
+          {entry.kind === 'cmd' ? (
+            <div class="text-accent-text font-medium select-all sm:select-text">
+              <span class="text-muted select-none">$ </span>
+              {entry.text}
+            </div>
+          ) : (
+            <pre class="m-0 text-text whitespace-pre-wrap break-words font-mono text-[13px] sm:text-[13.5px]">{entry.text}</pre>
+          )}
+        </div>
+      ))
+    }
+  </div>
+
+  <div
+    id="hero-term-transcript"
+    hidden
+    class="p-4 border-t border-border bg-surface-2"
+  >
+    <p class="text-xs font-mono text-muted mb-2">
+      Plain-text transcript (exact commands and outputs captured from a throwaway HELIX_HOME):
+    </p>
+    <pre class="m-0 text-xs font-mono text-text whitespace-pre-wrap break-words overflow-x-auto">{fullTranscript}</pre>
+  </div>
+</section>
+
+<script>
+  const stepEls = Array.from(document.querySelectorAll<HTMLElement>('[data-term-step]'));
+  const skipBtn = document.getElementById('hero-term-skip');
+  const replayBtn = document.getElementById('hero-term-replay');
+  const toggleBtn = document.getElementById('hero-term-transcript-toggle');
+  const transcriptEl = document.getElementById('hero-term-transcript');
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let timers: number[] = [];
+
+  function clearTimers() {
+    timers.forEach((id) => window.clearTimeout(id));
+    timers = [];
+  }
+
+  function showAll() {
+    clearTimers();
+    stepEls.forEach((el) => {
+      el.classList.remove('hidden', 'opacity-0');
+    });
+    if (skipBtn) skipBtn.textContent = 'Shown';
+  }
+
+  function playReplay() {
+    if (reducedMotion) {
+      showAll();
+      return;
+    }
+    clearTimers();
+    if (skipBtn) skipBtn.textContent = 'Skip';
+    stepEls.forEach((el, idx) => {
+      if (idx === 0) {
+        el.classList.remove('hidden', 'opacity-0');
+      } else {
+        el.classList.add('opacity-0');
+        const id = window.setTimeout(() => {
+          el.classList.remove('opacity-0');
+          if (idx === stepEls.length - 1 && skipBtn) {
+            skipBtn.textContent = 'Shown';
+          }
+        }, idx * 240);
+        timers.push(id);
+      }
+    });
+  }
+
+  if (skipBtn) skipBtn.addEventListener('click', showAll);
+  if (replayBtn) replayBtn.addEventListener('click', playReplay);
+  if (toggleBtn && transcriptEl) {
+    toggleBtn.addEventListener('click', () => {
+      const open = transcriptEl.hasAttribute('hidden');
+      if (open) {
+        transcriptEl.removeAttribute('hidden');
+        toggleBtn.setAttribute('aria-expanded', 'true');
+        toggleBtn.textContent = 'Hide transcript';
+      } else {
+        transcriptEl.setAttribute('hidden', '');
+        toggleBtn.setAttribute('aria-expanded', 'false');
+        toggleBtn.textContent = 'Plain transcript';
+      }
+    });
+  }
+
+  if (reducedMotion) {
+    showAll();
+  } else {
+    playReplay();
+  }
+</script>

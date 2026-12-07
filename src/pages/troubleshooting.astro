@@ -1,0 +1,168 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { TROUBLESHOOTING_ENTRIES, FAQ_ENTRIES } from '../data/helixFacts';
+import { formatInlineCode } from '../lib/formatInline';
+
+const categories = ['All', 'Install', 'CLI & Python', '.dna & Crypto', 'Agents'] as const;
+---
+
+<BaseLayout
+  title="Troubleshooting and FAQ"
+  description="Real verified Helix error messages and exact fixes for PowerShell execution policy, missing PyNaCl, JSONC agent configs, and common questions."
+  currentPath="/troubleshooting/"
+>
+  <div class="max-w-4xl space-y-10">
+    <header class="space-y-3">
+      <p class="font-mono text-xs uppercase tracking-wider text-accent-text m-0">Support</p>
+      <h1 class="font-display text-3xl sm:text-5xl font-bold m-0">Troubleshooting and FAQ</h1>
+      <p class="text-base sm:text-lg text-muted m-0">
+        Search by error text, command, or symptom. Every error listed here was reproduced directly against Helix.
+      </p>
+    </header>
+
+    <!-- Search & Filter Controls -->
+    <div class="helix-card p-5 space-y-4">
+      <div class="space-y-2">
+        <label for="ts-search" class="block text-sm font-medium text-text">Filter symptoms, error messages, or FAQs</label>
+        <input
+          id="ts-search"
+          type="search"
+          placeholder="Try: Activate.ps1, PyNaCl, JSON, PATH, python..."
+          class="w-full min-h-[44px] px-3.5 py-2 rounded-control border border-border bg-bg text-text placeholder:text-muted font-sans text-sm focus:border-accent-text"
+        />
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter troubleshooting by category">
+        {
+          categories.map((cat, idx) => (
+            <button
+              type="button"
+              data-ts-cat={cat}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+              class={
+                idx === 0
+                  ? 'min-h-[40px] px-3 py-1.5 rounded-control border border-accent bg-accent text-accent-fg font-mono text-xs font-semibold'
+                  : 'min-h-[40px] px-3 py-1.5 rounded-control border border-border bg-surface-2 text-text font-mono text-xs font-medium hover:border-accent-text'
+              }
+            >
+              {cat}
+            </button>
+          ))
+        }
+      </div>
+
+      <p id="ts-count" class="text-xs font-mono text-muted m-0" aria-live="polite">
+        Showing {TROUBLESHOOTING_ENTRIES.length} verified errors and {FAQ_ENTRIES.length} FAQs.
+      </p>
+    </div>
+
+    <!-- Verified Errors -->
+    <section class="space-y-4" aria-labelledby="errors-heading">
+      <h2 id="errors-heading" class="text-2xl font-bold m-0">Common errors and verified fixes</h2>
+      <div class="space-y-4" id="ts-error-list">
+        {
+          TROUBLESHOOTING_ENTRIES.map((item) => (
+            <article
+              id={item.id}
+              data-ts-item
+              data-category={item.category}
+              data-search={`${item.symptom} ${item.exactError ?? ''} ${item.cause} ${item.fix} ${item.category}`.toLowerCase()}
+              class="helix-card p-5 space-y-2.5 scroll-mt-24"
+            >
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-lg font-bold m-0" set:html={formatInlineCode(item.symptom)} />
+                <span class="px-2 py-0.5 rounded border border-border bg-surface-2 font-mono text-xs text-muted">{item.category}</span>
+              </div>
+              {item.exactError && (
+                <pre class="m-0 p-3 rounded-control border border-border bg-surface-2 text-xs font-mono text-accent-text overflow-x-auto whitespace-pre-wrap break-words">{item.exactError}</pre>
+              )}
+              <p class="text-sm text-muted m-0">
+                <strong class="text-text">Why it happens:</strong> <span set:html={formatInlineCode(item.cause)} />
+              </p>
+              <p class="text-sm text-text m-0">
+                <strong class="text-accent-text">Fix:</strong> <span set:html={formatInlineCode(item.fix)} />
+              </p>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Plain-language FAQs -->
+    <section class="space-y-4" aria-labelledby="faq-heading">
+      <h2 id="faq-heading" class="text-2xl font-bold m-0">Frequently asked questions</h2>
+      <div class="space-y-3" id="ts-faq-list">
+        {
+          FAQ_ENTRIES.map((faq) => (
+            <article
+              data-ts-faq
+              data-search={`${faq.q} ${faq.a}`.toLowerCase()}
+              class="helix-card p-5 space-y-1.5"
+            >
+              <h3 class="text-lg font-semibold m-0">{faq.q}</h3>
+              <p class="text-sm text-muted m-0" set:html={formatInlineCode(faq.a)} />
+            </article>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  const input = document.getElementById('ts-search') as HTMLInputElement | null;
+  const catBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-ts-cat]'));
+  const errorItems = Array.from(document.querySelectorAll<HTMLElement>('[data-ts-item]'));
+  const faqItems = Array.from(document.querySelectorAll<HTMLElement>('[data-ts-faq]'));
+  const countEl = document.getElementById('ts-count');
+
+  let activeCat = 'All';
+
+  function applyFilter() {
+    const query = (input?.value || '').trim().toLowerCase();
+    let errCount = 0;
+    let faqCount = 0;
+
+    errorItems.forEach((el) => {
+      const catMatch = activeCat === 'All' || el.dataset.category === activeCat;
+      const textMatch = !query || (el.dataset.search || '').includes(query);
+      if (catMatch && textMatch) {
+        el.removeAttribute('hidden');
+        errCount++;
+      } else {
+        el.setAttribute('hidden', '');
+      }
+    });
+
+    faqItems.forEach((el) => {
+      const catMatch = activeCat === 'All';
+      const textMatch = !query || (el.dataset.search || '').includes(query);
+      if (catMatch && textMatch) {
+        el.removeAttribute('hidden');
+        faqCount++;
+      } else {
+        el.setAttribute('hidden', '');
+      }
+    });
+
+    if (countEl) {
+      countEl.textContent = `Showing ${errCount} verified errors and ${faqCount} FAQs.`;
+    }
+  }
+
+  catBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeCat = btn.dataset.tsCat || 'All';
+      catBtns.forEach((b) => {
+        const selected = b === btn;
+        b.setAttribute('aria-pressed', selected ? 'true' : 'false');
+        b.className = selected
+          ? 'min-h-[40px] px-3 py-1.5 rounded-control border border-accent bg-accent text-accent-fg font-mono text-xs font-semibold'
+          : 'min-h-[40px] px-3 py-1.5 rounded-control border border-border bg-surface-2 text-text font-mono text-xs font-medium hover:border-accent-text';
+      });
+      applyFilter();
+    });
+  });
+
+  input?.addEventListener('input', applyFilter);
+</script>

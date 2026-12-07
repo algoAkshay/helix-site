@@ -1,0 +1,106 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import { STATUS_ENTRIES, BENCHMARK_ROWS } from '../data/helixFacts';
+import { formatInlineCode } from '../lib/formatInline';
+import { SITE_CONFIG } from '../site.config';
+---
+
+<BaseLayout
+  title="Status and limitations"
+  description="Honest verification status of every Helix component, measured Windows 11 benchmark figures with methodology, and currently unverified platforms."
+  currentPath="/status/"
+>
+  <div class="max-w-5xl space-y-10">
+    <header class="space-y-3">
+      <p class="font-mono text-xs uppercase tracking-wider text-accent-text m-0">Engineering honesty</p>
+      <h1 class="font-display text-3xl sm:text-5xl font-bold m-0">Status and limitations</h1>
+      <p class="text-base sm:text-lg text-muted max-w-3xl m-0">
+        Helix is pre-1.0 alpha software (<code class="text-text">v{SITE_CONFIG.VERSIONS.helixDna}</code>). Every verified capability, experimental feature, and unverified environment is listed transparently below.
+      </p>
+    </header>
+
+    <!-- Honest status matrix -->
+    <section class="helix-card overflow-x-auto" aria-labelledby="status-table-heading">
+      <div class="p-5 border-b border-border">
+        <h2 id="status-table-heading" class="text-xl font-bold m-0">Component verification status</h2>
+      </div>
+      <table class="w-full text-left border-collapse text-sm min-w-[660px]">
+        <thead>
+          <tr class="border-b border-border bg-surface-2 text-xs font-mono uppercase text-muted">
+            <th class="p-3.5">Component / Area</th>
+            <th class="p-3.5 w-36">Status</th>
+            <th class="p-3.5">Evidence &amp; Limitations</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-border">
+          {
+            STATUS_ENTRIES.map((item) => (
+              <tr>
+                <td class="p-3.5 font-medium text-text align-top" set:html={formatInlineCode(item.area)} />
+                <td class="p-3.5 align-top">
+                  <StatusBadge label={item.badge} tone={item.tone} />
+                </td>
+                <td class="p-3.5 text-muted align-top" set:html={formatInlineCode(item.details)} />
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Measured Performance with caveats -->
+    <section class="helix-card p-5 sm:p-6 space-y-4" aria-labelledby="bench-heading">
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="bench-heading" class="text-2xl font-bold m-0">Measured single-host performance</h2>
+          <StatusBadge label="One Windows host · hashing embedder" tone="exp" />
+        </div>
+        <p class="text-sm text-muted m-0">
+          Measured in <code class="text-text">README.md:249-277</code> on one machine (<code class="text-text">Windows 11, AMD64 Family 25 Model 80, 16 CPUs</code>, <code class="text-text">Python 3.12.1</code>) using <code class="text-text">tools/bench_scale.py</code> with <code class="text-text">HELIX_EMBEDDINGS_PROVIDER=hashing</code> (median of 3 runs; <code class="text-text">numpy==2.5.5</code> for <code class="text-text">[fast]</code>).
+        </p>
+      </div>
+
+      <div class="overflow-x-auto border border-border rounded-control">
+        <table class="w-full text-left border-collapse text-sm min-w-[640px]">
+          <thead>
+            <tr class="border-b border-border bg-surface-2 text-xs font-mono uppercase text-muted">
+              <th class="p-3">Workload</th>
+              <th class="p-3">Scale (rows)</th>
+              <th class="p-3">Mode</th>
+              <th class="p-3 text-right">Add Total (s)</th>
+              <th class="p-3 text-right">Adds / s</th>
+              <th class="p-3 text-right">Recall p50 (ms)</th>
+              <th class="p-3 text-right">Recall p95 (ms)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border font-mono text-xs">
+            {
+              BENCHMARK_ROWS.map((r) => (
+                <tr>
+                  <td class="p-3 text-text">{r.workload}</td>
+                  <td class="p-3 text-text">{r.scale}</td>
+                  <td class="p-3 text-muted">{r.mode}</td>
+                  <td class="p-3 text-right text-text">{r.addTotalS}</td>
+                  <td class="p-3 text-right text-text">{r.addsPerS}</td>
+                  <td class="p-3 text-right text-accent-text">{r.recallP50Ms}</td>
+                  <td class="p-3 text-right text-accent-text">{r.recallP95Ms}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="p-4 rounded-control border border-border bg-surface-2 text-sm text-muted space-y-1.5">
+        <p class="font-semibold text-text m-0">How this was measured &amp; important caveats:</p>
+        <ul class="m-0 pl-5 space-y-1">
+          <li>Exact brute-force vector screening scans candidates in scope (<code class="text-text">O(N)</code> per write/recall) and is not intended for <code class="text-text">10^5+</code> items without external indexing.</li>
+          <li>The <code class="text-text">default</code> 5,000-op workload stores ~4,190 unique rows; the <code class="text-text">audit</code> workload consolidates into ~791 unique rows.</li>
+          <li>A simulated Python 3.11 fallback (<code class="text-text">_SUMPROD=None</code>, pure stdlib at 5,000 <code class="text-text">default</code> rows) measured <code class="text-text">151.874 ms</code> p95—install <code class="text-text">./packages/helix-core[fast]</code> (<code class="text-text">numpy</code>) for larger strands or Python 3.11.</li>
+          <li><code class="text-text">SqliteStore</code> bounds its in-process vector cache at <code class="text-text">50,000</code> vectors and <code class="text-text">HELIX_VEC_CACHE_MAX_BYTES</code> (<code class="text-text">256 MiB</code> default).</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

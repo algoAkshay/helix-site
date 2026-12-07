@@ -1,0 +1,148 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HelixMark from '../components/HelixMark.astro';
+import CodeBlock from '../components/CodeBlock.astro';
+---
+
+<BaseLayout
+  title="How it works"
+  description="How Helix stores facts locally in SQLite, retrieves via hybrid vector + FTS5 + graph search without an LLM, consolidates changes, and exports encrypted .dna strands."
+  currentPath="/how-it-works/"
+>
+  <div class="max-w-5xl space-y-10">
+    <header class="space-y-3">
+      <p class="font-mono text-xs uppercase tracking-wider text-accent-text m-0">Architecture</p>
+      <h1 class="font-display text-3xl sm:text-5xl font-bold m-0">How Helix works</h1>
+      <p class="text-base sm:text-lg text-muted max-w-3xl m-0">
+        Every piece of Helix's default path runs inside your local Python process and reads or writes a single SQLite file—zero hosted servers required.
+      </p>
+    </header>
+
+    <!-- Architecture SVG diagram -->
+    <section class="helix-card p-5 sm:p-6 space-y-4" aria-labelledby="arch-diagram-heading">
+      <h2 id="arch-diagram-heading" class="text-xl font-bold m-0">Local runtime data flow</h2>
+      <p class="text-sm text-muted m-0">
+        Coding agents talk to Helix over stdio MCP (<code class="text-text">helix-mcp serve --stdio</code>). Core writes pass through redaction before touching SQLite.
+      </p>
+
+      <div class="overflow-x-auto pb-2">
+        <svg
+          viewBox="0 0 920 260"
+          class="w-full min-w-[680px] h-auto"
+          role="img"
+          aria-label="Diagram showing AI Coding Agent connecting via stdio MCP to the Helix Engine, which reads and writes to local SQLite plus FTS5, and exports encrypted .dna archives."
+        >
+          <!-- Box 1: Agent -->
+          <rect x="16" y="70" width="170" height="100" rx="10" class="fill-surface-2 stroke-border" stroke-width="1.5" />
+          <text x="101" y="106" text-anchor="middle" fill="var(--text)" font-family="Bricolage Grotesque, sans-serif" font-size="16" font-weight="700">Coding Agent</text>
+          <text x="101" y="128" text-anchor="middle" fill="var(--muted)" font-family="Instrument Sans, sans-serif" font-size="12">Claude, Cursor, VS Code,</text>
+          <text x="101" y="145" text-anchor="middle" fill="var(--muted)" font-family="Instrument Sans, sans-serif" font-size="12">Codex, Zed, Windsurf</text>
+
+          <!-- Arrow 1 -->
+          <path d="M188 120H242" stroke="var(--accent-text)" stroke-width="2" />
+          <polygon points="242,115 252,120 242,125" fill="var(--accent-text)" />
+          <text x="218" y="106" text-anchor="middle" fill="var(--accent-text)" font-family="JetBrains Mono, monospace" font-size="11">MCP</text>
+          <text x="218" y="140" text-anchor="middle" fill="var(--muted)" font-family="JetBrains Mono, monospace" font-size="10">stdio</text>
+
+          <!-- Box 2: MCP Server -->
+          <rect x="254" y="70" width="165" height="100" rx="10" class="fill-surface-2 stroke-border" stroke-width="1.5" />
+          <text x="336" y="106" text-anchor="middle" fill="var(--text)" font-family="Bricolage Grotesque, sans-serif" font-size="16" font-weight="700">helix-mcp</text>
+          <text x="336" y="128" text-anchor="middle" fill="var(--muted)" font-family="JetBrains Mono, monospace" font-size="11">12 memory_* tools</text>
+          <text x="336" y="146" text-anchor="middle" fill="var(--muted)" font-family="Instrument Sans, sans-serif" font-size="12">local child process</text>
+
+          <!-- Arrow 2 -->
+          <path d="M421 120H475" stroke="var(--accent-text)" stroke-width="2" />
+          <polygon points="475,115 485,120 475,125" fill="var(--accent-text)" />
+
+          <!-- Box 3: Helix Engine -->
+          <rect x="487" y="42" width="195" height="156" rx="10" class="fill-surface-2 stroke-[var(--accent-text)]" stroke-width="1.5" />
+          <text x="584" y="74" text-anchor="middle" fill="var(--accent-text)" font-family="Bricolage Grotesque, sans-serif" font-size="16" font-weight="700">Helix Engine</text>
+          <text x="584" y="98" text-anchor="middle" fill="var(--text)" font-family="JetBrains Mono, monospace" font-size="11">1. redact PII &amp; secrets</text>
+          <text x="584" y="118" text-anchor="middle" fill="var(--text)" font-family="JetBrains Mono, monospace" font-size="11">2. embed (256d hashing)</text>
+          <text x="584" y="138" text-anchor="middle" fill="var(--text)" font-family="JetBrains Mono, monospace" font-size="11">3. consolidate decisions</text>
+          <text x="584" y="158" text-anchor="middle" fill="var(--text)" font-family="JetBrains Mono, monospace" font-size="11">4. hybrid recall + RRF</text>
+          <text x="584" y="180" text-anchor="middle" fill="var(--muted)" font-family="Instrument Sans, sans-serif" font-size="11">(no LLM on hot path)</text>
+
+          <!-- Arrow 3a: SQLite -->
+          <path d="M684 95H742" stroke="var(--accent-text)" stroke-width="2" />
+          <polygon points="742,90 752,95 742,100" fill="var(--accent-text)" />
+
+          <!-- Box 4a: SQLite -->
+          <rect x="754" y="34" width="150" height="92" rx="10" class="fill-surface-2 stroke-border" stroke-width="1.5" />
+          <text x="829" y="66" text-anchor="middle" fill="var(--text)" font-family="Bricolage Grotesque, monospace" font-size="14" font-weight="700">default.helix.db</text>
+          <text x="829" y="88" text-anchor="middle" fill="var(--muted)" font-family="Instrument Sans, sans-serif" font-size="12">SQLite vectors +</text>
+          <text x="829" y="105" text-anchor="middle" fill="var(--muted)" font-family="Instrument Sans, sans-serif" font-size="12">FTS5 + graph edges</text>
+
+          <!-- Arrow 3b: .dna -->
+          <path d="M684 162H742" stroke="var(--border)" stroke-width="2" stroke-dasharray="4 3" />
+          <polygon points="742,157 752,162 742,167" fill="var(--muted)" />
+
+          <!-- Box 4b: .dna -->
+          <rect x="754" y="140" width="150" height="86" rx="10" class="fill-surface-2 stroke-border" stroke-width="1.5" />
+          <text x="829" y="172" text-anchor="middle" fill="var(--text)" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700">portable .dna</text>
+          <text x="829" y="193" text-anchor="middle" fill="var(--muted)" font-family="Instrument Sans, sans-serif" font-size="12">XChaCha20-Poly1305</text>
+          <text x="829" y="210" text-anchor="middle" fill="var(--muted)" font-family="Instrument Sans, sans-serif" font-size="12">+ Ed25519 signature</text>
+        </svg>
+      </div>
+    </section>
+
+    <HelixMark variant="divider" />
+
+    <!-- Retrieval & Consolidation -->
+    <section class="grid md:grid-cols-2 gap-6">
+      <article class="helix-card p-6 space-y-3">
+        <p class="font-mono text-xs uppercase tracking-wider text-accent-text m-0">Lookup pipeline (<code class="text-text">retrieve.py</code>)</p>
+        <h2 class="text-2xl font-bold m-0">Hybrid retrieval without an LLM</h2>
+        <ol class="text-sm text-muted space-y-2 pl-5 m-0">
+          <li><strong>Dense + keyword search:</strong> Runs cosine similarity over local vectors alongside SQLite <code class="text-text">FTS5</code> BM25 keyword search.</li>
+          <li><strong>Reciprocal Rank Fusion (RRF):</strong> Merges both ranked lists using <code class="text-text">k = 60</code> so exact identifiers and conceptual paraphrases both surface.</li>
+          <li><strong>1-hop graph expansion:</strong> Pulls neighboring facts linked to top matches.</li>
+          <li><strong>Multi-signal ranking + dedup:</strong> Weights RRF, similarity, salience, recency, confidence, and graph proximity, then deduplicates via MMR-lite.</li>
+        </ol>
+      </article>
+
+      <article class="helix-card p-6 space-y-3">
+        <p class="font-mono text-xs uppercase tracking-wider text-accent-text m-0">Write pipeline (<code class="text-text">consolidate.py</code>)</p>
+        <h2 class="text-2xl font-bold m-0">Four consolidation outcomes</h2>
+        <ul class="text-sm text-muted space-y-2 pl-5 m-0">
+          <li><code class="text-accent-text font-semibold">ADD</code> — Stores a brand-new fact in active memory.</li>
+          <li><code class="text-accent-text font-semibold">UPDATE</code> — Refines an existing active fact on the same subject.</li>
+          <li><code class="text-accent-text font-semibold">NOOP</code> — Reinforces salience without inserting a duplicate when similarity reaches <code class="text-text">&gt;= 0.97</code>.</li>
+          <li><code class="text-accent-text font-semibold">SUPERSEDE</code> — Marks a replaced belief superseded (closing <code class="text-text">valid_to</code>) and adds the new fact connected by a <code class="text-text">supersedes</code> edge so timeline queries still see what changed.</li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- .dna Container -->
+    <section class="helix-card p-6 space-y-4">
+      <div class="space-y-1">
+        <p class="font-mono text-xs uppercase tracking-wider text-accent-text m-0">Portable format (<code class="text-text">strand/codec.py</code>)</p>
+        <h2 class="text-2xl font-bold m-0">Inside a <code class="text-accent-text">.dna</code> file</h2>
+        <p class="text-sm text-muted m-0">
+          A <code class="text-text">.dna</code> strand is a standard ZIP container containing three files:
+        </p>
+      </div>
+      <div class="grid sm:grid-cols-3 gap-4 text-sm">
+        <div class="p-4 rounded-control border border-border bg-surface-2">
+          <div class="font-mono font-semibold text-text mb-1">manifest.json</div>
+          <p class="text-muted m-0">Metadata, memory/edge counts, Argon2id KDF parameters, wrapped key, and Merkle root (BLAKE2b by default, or BLAKE3 if installed).</p>
+        </div>
+        <div class="p-4 rounded-control border border-border bg-surface-2">
+          <div class="font-mono font-semibold text-text mb-1">manifest.sig</div>
+          <p class="text-muted m-0">Detached Ed25519 signature over the canonical manifest signing bytes so tampering fails verification.</p>
+        </div>
+        <div class="p-4 rounded-control border border-border bg-surface-2">
+          <div class="font-mono font-semibold text-text mb-1">strand.db.enc</div>
+          <p class="text-muted m-0">Chunked XChaCha20-Poly1305 encrypted SQLite snapshot wrapped with your Argon2id passphrase key.</p>
+        </div>
+      </div>
+      <CodeBlock
+        code={`helix export my-brain.dna
+helix verify my-brain.dna
+helix import my-brain.dna --as laptop`}
+        lang="powershell"
+        label="Transfer workflow"
+      />
+    </section>
+  </div>
+</BaseLayout>

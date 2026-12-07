@@ -1,0 +1,75 @@
+---
+import { highlightCode, type CodeLang } from '../lib/highlight';
+
+interface Props {
+  code: string;
+  lang?: CodeLang;
+  label?: string;
+  copyLabel?: string;
+  extractKind?: string;
+}
+
+const { code, lang = 'text', label, copyLabel = 'Copy', extractKind } = Astro.props;
+const html = highlightCode(code, lang);
+const displayLabel = label ?? (lang === 'text' ? 'output' : lang);
+---
+
+<div class="helix-code-block min-w-0 w-full overflow-hidden my-3" data-code-wrapper>
+  <div class="flex items-center justify-between px-3.5 py-2 border-b border-border bg-surface text-xs text-muted">
+    <span class="font-mono uppercase tracking-wider">{displayLabel}</span>
+    {
+      lang !== 'text' && (
+        <button
+          type="button"
+          class="min-h-[36px] min-w-[68px] px-2.5 py-1 rounded-control border border-border bg-surface-2 text-text hover:border-accent-text text-xs font-medium transition-colors"
+          data-copy-btn
+          data-copy-text={code.trimEnd()}
+          aria-label={`${copyLabel} ${displayLabel} command`}
+        >
+          <span data-copy-label>{copyLabel}</span>
+        </button>
+      )
+    }
+  </div>
+  <pre
+    tabindex="0"
+    class="p-3.5 overflow-x-auto text-[14px] leading-relaxed font-mono m-0 max-w-full"
+    data-install-cmd={extractKind}
+  ><code set:html={html} /></pre>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-btn]').forEach((btn) => {
+    if (btn.dataset.bound === '1') return;
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', async () => {
+      const text = btn.dataset.copyText ?? '';
+      const labelEl = btn.querySelector('[data-copy-label]');
+      try {
+        await navigator.clipboard.writeText(text);
+        if (labelEl) labelEl.textContent = 'Copied';
+        btn.setAttribute('aria-label', 'Copied to clipboard');
+        window.setTimeout(() => {
+          if (labelEl) labelEl.textContent = 'Copy';
+        }, 1800);
+      } catch {
+        // Fallback selection copy
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.className = 'sr-only';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          if (labelEl) labelEl.textContent = 'Copied';
+          window.setTimeout(() => {
+            if (labelEl) labelEl.textContent = 'Copy';
+          }, 1800);
+        } finally {
+          ta.remove();
+        }
+      }
+    });
+  });
+</script>

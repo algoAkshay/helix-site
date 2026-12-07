@@ -1,0 +1,27 @@
+---
+interface Props {
+  label: string;
+  tone?: 'ok' | 'exp' | 'muted';
+}
+
+const { label, tone = 'muted' } = Astro.props;
+
+const toneClasses =
+  tone === 'ok'
+    ? 'border-[var(--status-ok)] bg-[var(--status-ok-bg)] text-[var(--status-ok-text)]'
+    : tone === 'exp'
+      ? 'border-[var(--status-exp)] bg-[var(--status-exp-bg)] text-[var(--status-exp-text)]'
+      : 'border-[var(--status-muted)] bg-[var(--status-muted-bg)] text-[var(--status-muted-text)]';
+
+const dotClass =
+  tone === 'ok'
+    ? 'bg-[var(--status-ok)]'
+    : tone === 'exp'
+      ? 'bg-[var(--status-exp)]'
+      : 'bg-[var(--status-muted)]';
+---
+
+<span class={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-control border text-xs font-mono font-medium max-w-full leading-snug ${toneClasses}`}>
+  <span class={`w-2 h-2 rounded-full shrink-0 ${dotClass}`} aria-hidden="true"></span>
+  <span>{label}</span>
+</span>

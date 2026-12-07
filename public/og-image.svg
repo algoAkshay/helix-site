@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#0D0E11"/>
+  <rect x="40" y="40" width="1120" height="550" rx="18" fill="#15171C" stroke="#262A33" stroke-width="2"/>
+  <g opacity="0.9">
+    <path d="M920 120C920 210 1060 220 1060 315C1060 410 920 420 920 510" stroke="#F5A524" stroke-width="6" stroke-linecap="round"/>
+    <path d="M1060 120C1060 210 920 220 920 315C920 410 1060 420 1060 510" stroke="#ECE9E2" stroke-width="4.5" stroke-linecap="round"/>
+    <line x1="936" y1="168" x2="1044" y2="168" stroke="#9AA0AB" stroke-width="3" stroke-linecap="round"/>
+    <line x1="955" y1="240" x2="1025" y2="240" stroke="#9AA0AB" stroke-width="3" stroke-linecap="round"/>
+    <line x1="955" y1="390" x2="1025" y2="390" stroke="#9AA0AB" stroke-width="3" stroke-linecap="round"/>
+    <line x1="936" y1="462" x2="1044" y2="462" stroke="#9AA0AB" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <rect x="96" y="108" width="214" height="36" rx="6" fill="#0D0E11" stroke="#F5A524" stroke-width="1.5"/>
+  <text x="116" y="132" fill="#F5A524" font-family="monospace" font-size="16" font-weight="600">LOCAL-FIRST MEMORY</text>
+  <text x="96" y="232" fill="#ECE9E2" font-family="system-ui, sans-serif" font-size="72" font-weight="700">Helix</text>
+  <text x="96" y="302" fill="#ECE9E2" font-family="system-ui, sans-serif" font-size="38" font-weight="600">One memory. Every AI coding agent.</text>
+  <text x="96" y="362" fill="#9AA0AB" font-family="system-ui, sans-serif" font-size="26">SQLite storage, hybrid search, signed encrypted .dna files.</text>
+  <text x="96" y="402" fill="#9AA0AB" font-family="system-ui, sans-serif" font-size="26">No account required. Zero network calls by default.</text>
+  <rect x="96" y="468" width="470" height="58" rx="8" fill="#0D0E11" stroke="#262A33" stroke-width="1.5"/>
+  <text x="120" y="505" fill="#F5A524" font-family="monospace" font-size="22">$ helix init &amp;&amp; helix search &quot;billing&quot;</text>
+</svg>
