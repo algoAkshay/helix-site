@@ -34,9 +34,10 @@ All release and verification state flags live in `src/site.config.ts`:
 | `AGENT_STATUS` | all `"config-generated"` | Per-agent badges (`"config-generated"` or `"tested-live"`) |
 | `VERSIONS` | read from sibling repo or fallback `0.1.1`/`0.1.0` | Package versions shown across Install, Home, Header, and Footer |
 
-## Cloudflare Pages Deployment
+## Cloudflare Deployment (Workers Static Assets & Pages)
 
 - **Build command:** `npm run build`
 - **Build output directory:** `dist`
+- **Cloudflare Workers (`npx wrangler deploy`):** Configured via `wrangler.jsonc` (`assets.directory = "./dist"`, `not_found_handling = "404-page"`, pure static assets—no SSR adapter required).
 - **Headers & CSP:** Configured in `public/_headers` (`script-src 'self'`, `style-src 'self'`, immutable caching for `/_astro/*`).
 - **Environment variables / secrets:** None required (`HELIX_TELEMETRY` / analytics / trackers are not present).
